@@ -1,0 +1,45 @@
+<div class="rounded-xl p-4 mb-1" [style]="cardStyle">
+  <div class="flex justify-between items-start mb-2">
+    <div>
+      <h3 class="font-bold text-sm" style="color: #1f2937">{{ deviceName }}</h3>
+      <p class="text-xs mt-0.5" style="color: #9ca3af">{{ device.ipAddress }}</p>
+    </div>
+    <span class="text-xs px-2 py-1 rounded-full font-bold" [style]="badgeStyle">
+      {{ qualityLabel }}
+    </span>
+  </div>
+
+  <div class="flex items-end justify-between mt-2">
+    <div class="flex-1">
+      @if (device.qualityPercent !== undefined && device.status !== 'OFFLINE') {
+        <div class="w-full rounded-full h-1.5 mb-1" style="background: rgba(0,0,0,0.08)">
+          <div class="h-1.5 rounded-full transition-all" [style]="'width:' + device.qualityPercent + '%;' + barStyle"></div>
+        </div>
+        <p class="text-2xl font-bold" [style]="percentStyle">{{ device.qualityPercent | number:'1.0-0' }}%</p>
+      }
+      @if (device.status === 'OFFLINE') {
+        <p class="text-sm font-medium" style="color: #9ca3af">ออฟไลน์</p>
+      }
+    </div>
+
+    @if (showCallButton) {
+      <button (click)="callTechnician.emit(device)"
+        class="ml-3 text-xs px-3 py-1.5 rounded-lg font-bold text-white"
+        style="background: #a32d2d">
+        เรียกช่าง
+      </button>
+    }
+    @if (device.status === 'WAITING_TECH') {
+      <span class="ml-3 text-xs px-3 py-1.5 rounded-lg font-bold"
+        style="background: #fef3c7; color: #633806">
+        รอช่าง
+      </span>
+    }
+    @if (device.status === 'TECH_COMING') {
+      <span class="ml-3 text-xs px-3 py-1.5 rounded-lg font-bold"
+        style="background: #374151; color: #f2f0f0">
+        ช่างกำลังมา
+      </span>
+    }
+  </div>
+</div>

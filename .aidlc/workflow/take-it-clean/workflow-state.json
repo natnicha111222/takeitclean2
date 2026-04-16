@@ -1,0 +1,39 @@
+{
+  "feature": "take-it-clean",
+  "language": "th",
+  "platform": "kiro",
+  "currentPhase": "1",
+  "currentStep": "complete",
+  "nextAction": "requirements-decisions",
+  "toolset": {
+    "write": "fsWrite",
+    "edit": "strReplace",
+    "read": "readMultipleFiles",
+    "subagent": "invokeSubAgent"
+  },
+  "paths": {
+    "SPECS_DIR": ".kiro/specs",
+    "STEERING_DIR": ".kiro/steering",
+    "SKILL_DIR": ".kiro/skills/aidlc",
+    "WORKFLOW_DIR": ".aidlc/workflow",
+    "TEMPLATES_DIR": ".kiro/skills/aidlc/assets",
+    "GUIDES_DIR": ".kiro/skills/aidlc/references/guides",
+    "SHARED_DIR": ".kiro/skills/aidlc/references/shared",
+    "PHASE_PROMPTS_DIR": ".kiro/skills/aidlc/references/phase-prompts"
+  },
+  "artifacts": {
+    "phase1": {
+      "context": ".kiro/specs/take-it-clean/context.md",
+      "steering": [
+        ".kiro/steering/product.md",
+        ".kiro/steering/tech.md",
+        ".kiro/steering/structure.md",
+        ".kiro/steering/aidlc-workflow.md"
+      ]
+    }
+  },
+  "decisions": {},
+  "units": null,
+  "incrementalMode": null,
+  "updatedAt": "2026-04-07T00:00:00Z"
+}

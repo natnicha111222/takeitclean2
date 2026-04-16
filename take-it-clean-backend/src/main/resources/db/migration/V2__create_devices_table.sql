@@ -1,0 +1,10 @@
+CREATE TABLE devices (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    ip_address VARCHAR(45) NOT NULL,
+    user_id BIGINT NOT NULL,
+    status ENUM('ONLINE','OFFLINE','BROKEN','REPAIRING','WAITING_TECH','TECH_COMING') NOT NULL DEFAULT 'OFFLINE',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_ip_user (ip_address, user_id),
+    INDEX idx_user_id (user_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);

@@ -1,0 +1,138 @@
+<div class="min-h-screen pb-20" style="background: #f3f4f6">
+  <!-- Header -->
+  <div class="p-4" style="background: linear-gradient(180deg, #1a5276 0%, #143d69 100%)">
+    <h1 class="text-lg font-bold text-white">ตั้งค่าระบบ</h1>
+    <p class="text-xs mt-0.5" style="color: rgba(255,255,255,0.7)">จัดการอุปกรณ์และข้อมูลแอป</p>
+  </div>
+
+  <div class="p-4 space-y-3">
+    <!-- Device Aliases -->
+    <div class="bg-white rounded-xl p-4" style="border: 1px solid #e5e7eb">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="text-sm font-bold" style="color: #1f2937">ตั้งชื่ออุปกรณ์</h2>
+        <button (click)="showAddDevice = !showAddDevice"
+          class="text-xs font-bold px-3 py-1 rounded-lg text-white" style="background: #143d69">+ เพิ่ม</button>
+      </div>
+
+      @if (showAddDevice) {
+        <div class="flex gap-2 mb-3">
+          <input [(ngModel)]="newIpAddress" placeholder="192.168.1.x"
+            class="flex-1 px-3 py-2 rounded-lg text-xs outline-none"
+            style="border: 1px solid #e5e7eb; color: #1f2937">
+          <button (click)="addDevice()" class="px-3 py-2 rounded-lg text-xs font-bold text-white" style="background: #143d69">เพิ่ม</button>
+        </div>
+      }
+
+      @for (device of devices; track device.id) {
+        <div style="border-top: 1px solid #f3f4f6; padding-top: 10px; margin-top: 10px">
+          <p class="text-xs mb-1" style="color: #9ca3af">{{ device.ipAddress }}</p>
+          @if (editingDeviceId === device.id) {
+            <div class="flex gap-2">
+              <input [(ngModel)]="editingAlias" placeholder="ชื่ออุปกรณ์"
+                class="flex-1 px-3 py-1.5 rounded-lg text-xs outline-none"
+                style="border: 1px solid #e5e7eb; color: #1f2937">
+              <button (click)="saveAlias(device.id)" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style="background: #143d69">บันทึก</button>
+              <button (click)="editingDeviceId = undefined" class="px-3 py-1.5 rounded-lg text-xs" style="border: 1px solid #e5e7eb; color: #6b7280">ยกเลิก</button>
+            </div>
+          } @else {
+            <div class="flex justify-between items-center">
+              <p class="text-sm font-bold" style="color: #1f2937">{{ device.aliasName || device.ipAddress }}</p>
+              <div class="flex gap-3">
+                <button (click)="startEdit(device)" class="text-xs font-bold" style="color: #185fa5">แก้ไข</button>
+                <button (click)="confirmRemoveDevice(device.id, device.aliasName || device.ipAddress)" class="text-xs font-bold" style="color: #a32d2d">ลบ</button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Change Password -->
+    <div class="bg-white rounded-xl p-4" style="border: 1px solid #e5e7eb">
+      <h2 class="text-sm font-bold mb-3" style="color: #1f2937">เปลี่ยนรหัสผ่าน</h2>
+      <form [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+        <input formControlName="currentPassword" type="password" placeholder="รหัสผ่านเดิม"
+          class="w-full px-3 py-2 rounded-lg text-xs mb-2 outline-none"
+          style="border: 1px solid #e5e7eb; color: #1f2937">
+        <input formControlName="newPassword" type="password" placeholder="รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)"
+          class="w-full px-3 py-2 rounded-lg text-xs mb-3 outline-none"
+          style="border: 1px solid #e5e7eb; color: #1f2937">
+        @if (passwordMessage) { <p class="text-xs mb-2" style="color: #376145">{{ passwordMessage }}</p> }
+        <button type="submit" class="w-full py-2 rounded-lg text-xs font-bold text-white" style="background: #143d69">เปลี่ยนรหัสผ่าน</button>
+      </form>
+    </div>
+
+    <!-- App Info -->
+    @if (appInfo) {
+      <div class="bg-white rounded-xl p-4" style="border: 1px solid #e5e7eb">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-sm" style="background: #143d69">TC</div>
+          <div>
+            <p class="text-sm font-bold" style="color: #1f2937">{{ appInfo.appName }}</p>
+            <p class="text-xs" style="color: #9ca3af">{{ appInfo.developer }}</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="rounded-lg p-3" style="background: #f9fafb">
+            <p class="text-xs mb-1" style="color: #9ca3af">เวอร์ชัน</p>
+            <p class="text-sm font-bold" style="color: #1f2937">{{ appInfo.version }}</p>
+          </div>
+          <div class="rounded-lg p-3" style="background: #f9fafb">
+            <p class="text-xs mb-1" style="color: #9ca3af">จำนวนอุปกรณ์</p>
+            <p class="text-sm font-bold" style="color: #1f2937">{{ appInfo.deviceCount }} เครื่อง</p>
+          </div>
+          <div class="rounded-lg p-3" style="background: #f9fafb">
+            <p class="text-xs mb-1" style="color: #9ca3af">ผู้พัฒนา</p>
+            <p class="text-sm font-bold" style="color: #1f2937">{{ appInfo.developer }}</p>
+          </div>
+          <div class="rounded-lg p-3" style="background: #f9fafb">
+            <p class="text-xs mb-1" style="color: #9ca3af">อัปเดตล่าสุด</p>
+            <p class="text-sm font-bold" style="color: #1f2937">{{ appInfo.lastUpdated }}</p>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Logout -->
+    <button (click)="logout()"
+      class="w-full py-3 rounded-xl text-sm font-bold bg-white"
+      style="border: 1px solid #e5e7eb; color: #a32d2d">
+      ออกจากระบบ
+    </button>
+  </div>
+
+  <!-- Delete Confirm Modal -->
+  @if (showDeleteDialog) {
+    <div class="fixed inset-0 flex items-center justify-center z-50 px-4" style="background: rgba(0,0,0,0.5)">
+      <div class="bg-white rounded-2xl w-full max-w-sm p-6">
+        <h3 class="font-bold text-base mb-2" style="color: #1f2937">ยืนยันการลบ</h3>
+        <p class="text-sm mb-1" style="color: #6b7280">ต้องการลบอุปกรณ์นี้ใช่ไหม?</p>
+        <p class="text-sm font-bold mb-4" style="color: #1f2937">{{ deletingDeviceName }}</p>
+        <div class="flex gap-3">
+          <button (click)="showDeleteDialog = false"
+            class="flex-1 py-2.5 rounded-xl text-sm font-medium"
+            style="border: 1px solid #e5e7eb; color: #6b7280">ยกเลิก</button>
+          <button (click)="removeDevice(deletingDeviceId!)"
+            class="flex-1 py-2.5 rounded-xl text-sm font-bold text-white"
+            style="background: #a32d2d">ลบ</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Bottom Nav -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white flex justify-around py-2" style="border-top: 1px solid #e5e7eb">
+    <a routerLink="/dashboard" class="flex flex-col items-center text-xs" style="color: #b0bac8">
+      <span class="text-lg mb-0.5">🏠</span><span>หน้าหลัก</span>
+    </a>
+    <a routerLink="/history" class="flex flex-col items-center text-xs" style="color: #b0bac8">
+      <span class="text-lg mb-0.5">📋</span><span>ประวัติ</span>
+    </a>
+    <a routerLink="/technician" class="flex flex-col items-center text-xs" style="color: #b0bac8">
+      <span class="text-lg mb-0.5">🔧</span><span>เรียกช่าง</span>
+    </a>
+    <a routerLink="/settings" class="flex flex-col items-center text-xs font-bold" style="color: #185fa5">
+      <span class="text-lg mb-0.5">⚙️</span><span>ตั้งค่า</span>
+    </a>
+  </nav>
+</div>

@@ -1,0 +1,93 @@
+<div class="min-h-screen bg-gray-50 pb-20">
+  <!-- Header -->
+  <div class="p-4 pb-3" style="background: linear-gradient(180deg, #1a5276 0%, #143d69 100%)">
+    <div class="flex items-center justify-between mb-1">
+      <p class="text-xs text-white opacity-70">9:41</p>
+    </div>
+    <h1 class="text-lg font-bold text-white">ประวัติการใช้งาน</h1>
+    <p class="text-xs mt-0.5" style="color: rgba(255,255,255,0.6)">อัปเดต 5 วิ</p>
+  </div>
+
+  <div class="p-4">
+    <!-- Device Selector -->
+    <div class="mb-3">
+      <label class="block text-xs mb-1" style="color: #6b7280">เลือกอุปกรณ์</label>
+      <div class="relative">
+        <select [(ngModel)]="selectedDeviceId" (change)="loadHistory()"
+          class="w-full px-3 py-2 rounded-lg text-sm appearance-none outline-none pr-8"
+          style="background: white; border: 1px solid #e5e7eb; color: #1f2937">
+          @for (device of devices; track device.id) {
+            <option [value]="device.id">{{ getDeviceName(device) }}</option>
+          }
+        </select>
+        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none">▼</span>
+      </div>
+    </div>
+
+    <!-- Range Filter -->
+    <div class="flex gap-2 mb-4">
+      @for (range of ranges; track range) {
+        <button (click)="selectedRange = range; loadHistory()"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors"
+          [style]="selectedRange === range
+            ? 'background: #143d69; color: white; border: 1px solid #143d69'
+            : 'background: white; color: #9ca3af; border: 1px solid #e5e7eb'">
+          {{ rangeLabels[range] }}
+        </button>
+      }
+    </div>
+
+    <!-- Chart -->
+    @if (history && history.readings.length > 0) {
+      <div class="bg-white rounded-xl p-3 mb-4 shadow-sm">
+        <canvas baseChart [data]="chartData" [options]="chartOptions" type="bar"></canvas>
+      </div>
+
+      <!-- Table -->
+      <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+        <table class="w-full text-xs">
+          <thead>
+            <tr style="background: #f9fafb; border-bottom: 2px solid #e5e7eb">
+              <th class="px-4 py-2.5 text-left font-bold" style="color: #6b7280">เวลา</th>
+              <th class="px-4 py-2.5 text-center font-bold" style="color: #6b7280">คุณภาพ</th>
+              <th class="px-4 py-2.5 text-right font-bold" style="color: #6b7280">สถานะ</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (reading of history.readings; track reading.recordedAt) {
+              <tr style="border-bottom: 1px solid #f3f4f6">
+                <td class="px-4 py-2.5 font-normal" style="color: #1f2937">
+                  {{ reading.recordedAt | date:'HH:mm' }}
+                </td>
+                <td class="px-4 py-2.5 text-center font-bold" [style]="getQualityStyle(reading.qualityLevel)">
+                  {{ reading.qualityPercent | number:'1.0-0' }}%
+                </td>
+                <td class="px-4 py-2.5 text-right font-normal" [style]="getQualityStyle(reading.qualityLevel)">
+                  {{ getQualityLabel(reading.qualityLevel) }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else if (!isLoading) {
+      <p class="text-center py-8 text-sm" style="color: #9ca3af">ไม่มีข้อมูลในช่วงเวลานี้</p>
+    }
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t flex justify-around py-2" style="border-color: #e5e7eb">
+    <a routerLink="/dashboard" class="flex flex-col items-center text-xs" style="color: #b0bac8">
+      <span class="text-lg mb-0.5">🏠</span><span>หน้าหลัก</span>
+    </a>
+    <a routerLink="/history" class="flex flex-col items-center text-xs font-bold" style="color: #185fa5">
+      <span class="text-lg mb-0.5">📋</span><span>ประวัติ</span>
+    </a>
+    <a routerLink="/technician" class="flex flex-col items-center text-xs" style="color: #b0bac8">
+      <span class="text-lg mb-0.5">🔧</span><span>เรียกช่าง</span>
+    </a>
+    <a routerLink="/settings" class="flex flex-col items-center text-xs" style="color: #b0bac8">
+      <span class="text-lg mb-0.5">⚙️</span><span>ตั้งค่า</span>
+    </a>
+  </nav>
+</div>

@@ -1,0 +1,206 @@
+<div class="min-h-screen pb-20" style="background: #f3f4f6">
+  <!-- Header -->
+  <div class="p-4" style="background: linear-gradient(180deg, #1a5276 0%, #143d69 100%)">
+    <h1 class="text-lg font-bold text-white">เรียกช่าง</h1>
+  </div>
+
+  <!-- Tabs -->
+  <div class="flex bg-white" style="border-bottom: 1px solid #e5e7eb">
+    @for (tab of tabs; track tab.key) {
+      <button (click)="selectTab(tab.key)"
+        class="flex-1 py-2.5 text-xs font-bold transition-colors"
+        [style]="activeTab === tab.key
+          ? 'color: white; background: #143d69'
+          : 'color: #9ca3af; background: white'">
+        {{ tab.label }}
+      </button>
+    }
+  </div>
+
+  <div class="p-4">
+    @if (tickets.length === 0 && !isLoading) {
+      <p class="text-center py-8 text-sm" style="color: #9ca3af">ไม่มีรายการ</p>
+    }
+
+    @for (ticket of tickets; track ticket.id) {
+      <div class="bg-white rounded-xl p-4 mb-3" style="border: 1px solid #e5e7eb">
+        <div class="flex justify-between items-start mb-2">
+          <div>
+            <h3 class="font-bold text-sm" style="color: #1f2937">{{ ticket.deviceName }}</h3>
+            <p class="text-xs mt-0.5" style="color: #9ca3af">{{ ticket.ipAddress }}</p>
+          </div>
+          <span class="text-xs px-2 py-1 rounded-full font-bold" [style]="getStatusBadgeStyle(ticket.status)">
+            {{ getStatusLabel(ticket.status) }}
+          </span>
+        </div>
+
+        <div class="mb-2">
+          <p class="text-xs mb-0.5" style="color: #9ca3af">ปัญหา</p>
+          <p class="text-xs" style="color: #1f2937">{{ ticket.description }}</p>
+        </div>
+
+        <p class="text-xs mb-3" style="color: #9ca3af">เรียกเมื่อ: {{ ticket.calledAt | date:'HH:mm น.' }}</p>
+
+        @if (ticket.technicianName && ticket.status !== 'COMPLETED') {
+          <div class="flex items-center gap-2 p-2 rounded-lg mb-3" style="background: #f9fafb">
+            <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs text-white font-bold" style="background: #143d69">ช</div>
+            <div>
+              <p class="text-xs font-bold" style="color: #1f2937">{{ ticket.technicianName }}</p>
+              <p class="text-xs" style="color: #9ca3af">ETA: ~15 นาที</p>
+            </div>
+          </div>
+        }
+
+        @if (ticket.technicianName && ticket.status === 'COMPLETED') {
+          <div class="flex items-center gap-2 p-2 rounded-lg mb-3" style="background: #f9fafb">
+            <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs text-white font-bold" style="background: #376145">ช</div>
+            <div>
+              <p class="text-xs font-bold" style="color: #b0bac8">{{ ticket.technicianName }}</p>
+              <p class="text-xs" style="color: #9ca3af">เสร็จสิ้น</p>
+            </div>
+          </div>
+        }
+
+        <div class="flex gap-2 justify-end">
+          @if (!isTechnician && ticket.status === 'WAITING') {
+            <button (click)="confirmCancel(ticket.id)"
+              class="text-xs px-3 py-1.5 rounded-lg font-medium"
+              style="border: 1px solid #e5e7eb; color: #6b7280; background: white">
+              ยกเลิก
+            </button>
+          }
+          <button class="text-xs px-3 py-1.5 rounded-lg font-bold text-white" style="background: #143d69"
+            (click)="openDetail(ticket)">
+            รายละเอียด
+          </button>
+          @if (isTechnician && ticket.status === 'WAITING') {
+            <button (click)="updateStatus(ticket.id, 'TECH_COMING')"
+              class="text-xs px-3 py-1.5 rounded-lg font-bold text-white" style="background: #185fa5">
+              รับงาน
+            </button>
+          }
+          @if (isTechnician && ticket.status === 'TECH_COMING') {
+            <button (click)="updateStatus(ticket.id, 'COMPLETED')"
+              class="text-xs px-3 py-1.5 rounded-lg font-bold text-white" style="background: #376145">
+              เสร็จสิ้น
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Cancel Dialog -->
+  @if (showCancelDialog) {
+    <div class="fixed inset-0 flex items-center justify-center z-50" style="background: rgba(0,0,0,0.5)">
+      <div class="bg-white rounded-xl p-6 mx-4 w-full max-w-sm">
+        <h3 class="font-bold mb-2" style="color: #1f2937">ยืนยันการยกเลิก</h3>
+        <p class="text-sm mb-4" style="color: #6b7280">ต้องการยกเลิกการเรียกช่างใช่ไหม?</p>
+        <div class="flex gap-3">
+          <button (click)="showCancelDialog = false"
+            class="flex-1 py-2 rounded-lg text-sm font-medium"
+            style="border: 1px solid #e5e7eb; color: #6b7280">ไม่ใช่</button>
+          <button (click)="cancelTicket()"
+            class="flex-1 py-2 rounded-lg text-sm font-bold text-white"
+            style="background: #a32d2d">ยืนยัน</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Detail Dialog -->
+  @if (showDetailDialog && selectedTicket) {
+    <div class="fixed inset-0 flex items-end justify-center z-50" style="background: rgba(0,0,0,0.5)">
+      <div class="bg-white rounded-t-2xl w-full max-w-lg p-6" style="max-height: 85vh; overflow-y: auto">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="font-bold text-base" style="color: #1f2937">รายละเอียด Ticket</h3>
+          <button (click)="showDetailDialog = false" class="text-gray-400 text-xl font-bold">✕</button>
+        </div>
+
+        <!-- Device Info -->
+        <div class="rounded-xl p-3 mb-4" style="background: #f9fafb; border: 1px solid #e5e7eb">
+          <p class="text-xs mb-1" style="color: #9ca3af">อุปกรณ์</p>
+          <p class="font-bold text-sm" style="color: #1f2937">{{ selectedTicket.deviceName }}</p>
+          <p class="text-xs" style="color: #9ca3af">{{ selectedTicket.ipAddress }}</p>
+        </div>
+
+        <!-- Status -->
+        <div class="flex items-center gap-2 mb-4">
+          <p class="text-xs" style="color: #9ca3af">สถานะ:</p>
+          <span class="text-xs px-2 py-1 rounded-full font-bold" [style]="getStatusBadgeStyle(selectedTicket.status)">
+            {{ getStatusLabel(selectedTicket.status) }}
+          </span>
+        </div>
+
+        <!-- Quality at call -->
+        @if (selectedTicket.qualityAtCall) {
+          <div class="mb-4">
+            <p class="text-xs mb-1" style="color: #9ca3af">คุณภาพแอร์ ณ เวลาที่เรียก</p>
+            <p class="font-bold text-lg" style="color: #a32d2d">{{ selectedTicket.qualityAtCall | number:'1.0-0' }}%</p>
+          </div>
+        }
+
+        <!-- Description (editable) -->
+        <div class="mb-4">
+          <p class="text-xs mb-1.5 font-bold" style="color: #1f2937">อาการ / รายละเอียดปัญหา</p>
+          @if (canEditDescription) {
+            <textarea [(ngModel)]="editingDescription" rows="4"
+              placeholder="ระบุอาการหรือรายละเอียดเพิ่มเติม..."
+              class="w-full px-3 py-2 rounded-lg text-sm outline-none resize-none"
+              style="border: 1px solid #e5e7eb; color: #1f2937; background: white"></textarea>
+          } @else {
+            <div class="px-3 py-2 rounded-lg text-sm" style="background: #f9fafb; color: #6b7280; border: 1px solid #e5e7eb">
+              {{ selectedTicket.description }}
+            </div>
+            @if (selectedTicket.status === 'COMPLETED') {
+              <p class="text-xs mt-1" style="color: #9ca3af">ไม่สามารถแก้ไขได้ เนื่องจาก ticket เสร็จสิ้นแล้ว</p>
+            } @else if (selectedTicket.status !== 'WAITING') {
+              <p class="text-xs mt-1" style="color: #9ca3af">ไม่สามารถแก้ไขได้ เนื่องจากช่างรับงานแล้ว</p>
+            } @else {
+              <p class="text-xs mt-1" style="color: #9ca3af">ไม่สามารถแก้ไขได้ เนื่องจากคุณไม่ใช่ผู้เรียกช่าง</p>
+            }
+          }
+        </div>
+
+        <!-- Time info -->
+        <div class="mb-4 text-xs" style="color: #9ca3af">
+          <p>เรียกเมื่อ: {{ selectedTicket.calledAt | date:'dd/MM/yyyy HH:mm น.' }}</p>
+          @if (selectedTicket.completedAt) {
+            <p>เสร็จสิ้น: {{ selectedTicket.completedAt | date:'dd/MM/yyyy HH:mm น.' }}</p>
+          }
+          @if (selectedTicket.technicianName) {
+            <p>ช่าง: {{ selectedTicket.technicianName }}</p>
+          }
+        </div>
+
+        <!-- Actions -->
+        <div class="flex gap-3">
+          <button (click)="showDetailDialog = false"
+            class="flex-1 py-2.5 rounded-xl text-sm font-medium"
+            style="border: 1px solid #e5e7eb; color: #6b7280">ปิด</button>
+          @if (canEditDescription) {
+            <button (click)="saveDescription()"
+              class="flex-1 py-2.5 rounded-xl text-sm font-bold text-white"
+              style="background: #143d69">บันทึก</button>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Bottom Nav -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white flex justify-around py-2" style="border-top: 1px solid #e5e7eb">
+    <a routerLink="/dashboard" class="flex flex-col items-center text-xs" style="color: #b0bac8">
+      <span class="text-lg mb-0.5">🏠</span><span>หน้าหลัก</span>
+    </a>
+    <a routerLink="/history" class="flex flex-col items-center text-xs" style="color: #b0bac8">
+      <span class="text-lg mb-0.5">📋</span><span>ประวัติ</span>
+    </a>
+    <a routerLink="/technician" class="flex flex-col items-center text-xs font-bold" style="color: #185fa5">
+      <span class="text-lg mb-0.5">🔧</span><span>เรียกช่าง</span>
+    </a>
+    <a routerLink="/settings" class="flex flex-col items-center text-xs" style="color: #b0bac8">
+      <span class="text-lg mb-0.5">⚙️</span><span>ตั้งค่า</span>
+    </a>
+  </nav>
+</div>

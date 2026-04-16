@@ -1,0 +1,32 @@
+# ===== Frontend (Angular) =====
+take-it-clean-frontend/node_modules/
+take-it-clean-frontend/dist/
+take-it-clean-frontend/.angular/
+take-it-clean-frontend/out-tsc/
+take-it-clean-frontend/*.js.map
+
+# ===== Backend (Maven / Spring Boot) =====
+take-it-clean-backend/target/
+take-it-clean-backend/.mvn/wrapper/maven-wrapper.jar
+take-it-clean-backend/*.class
+
+# ===== IDE =====
+.idea/
+*.iml
+.vscode/settings.json
+*.suo
+*.user
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== Secrets / Config =====
+*.env
+.env.local
+application-local.yml
+application-secret.yml
+
+# ===== Logs =====
+*.log
+logs/
