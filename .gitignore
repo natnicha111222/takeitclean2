@@ -5,6 +5,10 @@ take-it-clean-frontend/.angular/
 take-it-clean-frontend/out-tsc/
 take-it-clean-frontend/*.js.map
 
+# ===== Capacitor =====
+take-it-clean-frontend/android/
+take-it-clean-frontend/ios/
+
 # ===== Backend (Maven / Spring Boot) =====
 take-it-clean-backend/target/
 take-it-clean-backend/.mvn/wrapper/maven-wrapper.jar

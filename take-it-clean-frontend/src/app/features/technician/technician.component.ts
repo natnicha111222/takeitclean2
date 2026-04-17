@@ -50,7 +50,14 @@ export class TechnicianComponent implements OnInit {
     this.ticketService.getTickets(status).subscribe({
       next: res => {
         this.isLoading = false;
-        if (res.success && res.data) this.tickets = res.data;
+        if (res.success && res.data) {
+          const statusOrder: Record<string, number> = { WAITING: 0, TECH_COMING: 1, COMPLETED: 2 };
+          this.tickets = res.data.sort((a, b) => {
+            const statusDiff = (statusOrder[a.status] ?? 99) - (statusOrder[b.status] ?? 99);
+            if (statusDiff !== 0) return statusDiff;
+            return new Date(b.calledAt).getTime() - new Date(a.calledAt).getTime();
+          });
+        }
       },
       error: () => this.isLoading = false
     });

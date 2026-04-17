@@ -33,4 +33,8 @@ export class SettingsService {
   getAppInfo(): Observable<ApiResponse<AppInfo>> {
     return this.http.get<ApiResponse<AppInfo>>(`${this.apiUrl}/settings/app-info`);
   }
+
+  changePassword(currentPassword: string, newPassword: string): Observable<ApiResponse<null>> {
+    return this.http.put<ApiResponse<null>>(`${this.apiUrl}/auth/password`, { currentPassword, newPassword });
+  }
 }

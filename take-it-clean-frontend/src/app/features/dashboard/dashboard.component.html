@@ -1,6 +1,6 @@
 <div class="min-h-screen pb-20" style="background: #f3f4f6">
   <!-- Header -->
-  <div class="p-4 pb-5" style="background: linear-gradient(180deg, #1a5276 0%, #143d69 100%)">
+  <div class="sticky top-0 z-10 p-4 pb-5" style="background: linear-gradient(180deg, #1a5276 0%, #143d69 100%)">
     <div class="flex items-center justify-between mb-2">
       <p class="text-xs text-white opacity-70">{{ today }}</p>
     </div>
@@ -71,8 +71,10 @@
             class="flex-1 py-2.5 rounded-xl text-sm font-medium"
             style="border: 1px solid #e5e7eb; color: #6b7280">ยกเลิก</button>
           <button (click)="confirmCall()"
+            [disabled]="isSubmitting"
             class="flex-1 py-2.5 rounded-xl text-sm font-bold text-white"
-            style="background: #a32d2d">ยืนยันเรียกช่าง</button>
+            [style]="isSubmitting ? 'background: #9ca3af' : 'background: #a32d2d'">
+            {{ isSubmitting ? 'กำลังส่ง...' : 'ยืนยันเรียกช่าง' }}</button>
         </div>
       </div>
     </div>

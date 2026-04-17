@@ -22,6 +22,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   showCallDialog = false;
   selectedDevice?: Device;
   callDescription = '';
+  isSubmitting = false;
   private sub?: Subscription;
 
   constructor(
@@ -48,13 +49,16 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   confirmCall(): void {
-    if (!this.selectedDevice) return;
+    if (!this.selectedDevice || this.isSubmitting) return;
+    this.isSubmitting = true;
     this.ticketService.createTicket({ deviceId: this.selectedDevice.id, description: this.callDescription }).subscribe({
       next: (res) => {
+        this.isSubmitting = false;
         this.showCallDialog = false;
         if (res.success) this.deviceService.loadDevices();
       },
       error: (err) => {
+        this.isSubmitting = false;
         this.showCallDialog = false;
         alert(err.error?.message || 'เกิดข้อผิดพลาด');
       }

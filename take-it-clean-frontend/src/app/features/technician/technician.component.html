@@ -1,11 +1,11 @@
 <div class="min-h-screen pb-20" style="background: #f3f4f6">
   <!-- Header -->
-  <div class="p-4" style="background: linear-gradient(180deg, #1a5276 0%, #143d69 100%)">
+  <div class="sticky top-0 z-10 p-4" style="background: linear-gradient(180deg, #1a5276 0%, #143d69 100%)">
     <h1 class="text-lg font-bold text-white">เรียกช่าง</h1>
   </div>
 
   <!-- Tabs -->
-  <div class="flex bg-white" style="border-bottom: 1px solid #e5e7eb">
+  <div class="sticky z-10 flex bg-white" style="top: 52px; border-bottom: 1px solid #e5e7eb">
     @for (tab of tabs; track tab.key) {
       <button (click)="selectTab(tab.key)"
         class="flex-1 py-2.5 text-xs font-bold transition-colors"

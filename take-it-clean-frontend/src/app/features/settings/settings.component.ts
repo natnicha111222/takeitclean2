@@ -91,8 +91,16 @@ export class SettingsComponent implements OnInit {
 
   changePassword(): void {
     if (this.passwordForm.invalid) return;
-    // TODO: call auth service change password
-    this.passwordMessage = 'เปลี่ยนรหัสผ่านสำเร็จ';
+    const { currentPassword, newPassword } = this.passwordForm.value;
+    this.settingsService.changePassword(currentPassword, newPassword).subscribe({
+      next: () => {
+        this.passwordMessage = 'เปลี่ยนรหัสผ่านสำเร็จ';
+        this.passwordForm.reset();
+      },
+      error: (err) => {
+        this.passwordMessage = err.error?.message || 'รหัสผ่านเดิมไม่ถูกต้อง';
+      }
+    });
   }
 
   logout(): void {
